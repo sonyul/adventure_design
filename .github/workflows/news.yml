@@ -1,0 +1,66 @@
+# 뉴스 봐 - 하루 3번 자동 실행 (FR-01-3, 08 ADR-001 v2.0, 09 3-5 G1~G3)
+#
+# GitHub 서버가 script/main.py 를 돌려 결과를 Firestore 에 저장한다.
+# - 예약은 외부 무료 서비스 cron-job.org 가 한다 (2026-11-19). GitHub 자체 예약(schedule)은 몇 시간씩 늦어서
+#   (아침 회차가 새벽 1~5시에 돎) 지웠다. cron-job.org 가 한국 시각 06:30·11:30·18:30 에 GitHub API 로
+#   workflow_dispatch(입력 trigger=schedule)를 부른다. 그 열쇠(이 저장소 Actions 읽기·쓰기만 되는 토큰)는
+#   cron-job.org 에만 있다 (09 4-1). 토큰 만료일이 지나면 예약이 멈추므로 다시 만들어 넣는다.
+# - 수동 실행: 저장소 Actions 탭 → "뉴스 모으기" → Run workflow 버튼
+# - 비밀 키 6개(웹 푸시 VAPID 2개 포함)는 저장소 Settings → Secrets and variables → Actions 에 넣는다 (09 4-1).
+#   키는 환경변수(env)로만 넘기고, 화면에 출력하지 않는다 (09 4-5 L1·L4).
+# - 웹 푸시(ADR-013): 저장 뒤 7·12·19시 정각 전이면 정각까지(최대 45분) 기다렸다 보낸다.
+#   기다리는 시간까지 넣어 실행 한도를 75분으로 둔다 (처리 최대 25분 + 기다림 최대 45분 + 여유).
+#   VAPID 열쇠 Secrets 가 없으면 알림만 건너뛰고 실행은 성공한다.
+
+name: 뉴스 모으기
+
+on:
+  workflow_dispatch:        # 수동 실행 버튼 + 외부 예약 서비스(cron-job.org)가 부르는 입구
+    inputs:
+      trigger:
+        description: "실행 종류 (외부 예약 서비스는 schedule 로 부름 - 알림 정각 기다리기·밤 알림 막기가 켜짐)"
+        type: choice
+        options: [manual, schedule]
+        default: manual
+
+permissions:
+  contents: read            # 저장소는 읽기만 (09 G2)
+
+concurrency:
+  group: news-run           # 앞 실행이 안 끝났으면 겹치지 않게 기다림
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: script
+    steps:
+      - name: 코드 받기
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 파이썬 준비
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: script/requirements.txt
+
+      - name: 부품 설치
+        run: python -m pip install -r requirements.txt
+
+      - name: 뉴스 모으기 → AI 정리 → Firestore 저장 → 웹 푸시
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+          RUN_TRIGGER: ${{ (github.event_name == 'schedule' || inputs.trigger == 'schedule') && 'schedule' || 'manual' }}
+          PYTHONUTF8: "1"
+        run: python main.py

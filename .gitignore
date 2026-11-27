@@ -1,0 +1,28 @@
+# 파이썬 가상환경·임시 파일
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# 비밀키 (키는 환경변수로만 넣는다)
+.env
+*.env
+*service-account*.json
+*serviceAccount*.json
+
+# 개인 편집 도구 설정
+.claude/settings.local.json
+
+# OS·편집기 임시 파일
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Firebase 배포 도구 임시 폴더·기록
+.firebase/
+firebase-debug.log
+
+# 비밀 열쇠 파일 (절대 올리지 않음)
+*.pem

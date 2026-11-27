@@ -1,0 +1,434 @@
+{
+ "editionId": "20261111-1415",
+ "notifyArticleId": "20261111-1415_interest_2",
+ "otherLines": [
+  {
+   "category": "politics",
+   "hookLine": "국회, 내년 예산안 심사 시작했어요",
+   "sensitive": false,
+   "trendUsed": "",
+   "articleTitle": "국회 예산결산특별위원회, 내년도 예산안 심사 착수",
+   "url": "https://news.naver.com/section/100",
+   "linkType": "naver",
+   "badges": [
+    "politics"
+   ]
+  },
+  {
+   "category": "society",
+   "hookLine": "고속도로 다중 추돌 사고로 여러 명이 다쳤어요",
+   "sensitive": true,
+   "trendUsed": "",
+   "articleTitle": "고속도로 다중 추돌 사고 발생",
+   "url": "https://news.naver.com/section/102",
+   "linkType": "naver",
+   "badges": [
+    "crime"
+   ]
+  },
+  {
+   "category": "sports",
+   "hookLine": "프로야구 가을야구, 마지막 한 판만 남았어요",
+   "sensitive": false,
+   "trendUsed": "",
+   "articleTitle": "프로야구 한국시리즈 최종전 앞둬",
+   "url": "https://sports.news.naver.com/",
+   "linkType": "naver",
+   "badges": []
+  }
+ ],
+ "articles": [
+  {
+   "hookCandidates": [
+    "아들 성범죄 피해자 찾아가 살해한 50대 남성 긴급체포",
+    "쉼터로 옮기던 중 동선 노출돼… 10대 피해자 살해한 50대",
+    "합의 안 해준다고… 10대 피해자 살해한 50대 남성 검거"
+   ],
+   "body": "서울 성북구의 한 숙박업소에서 피해자를 살해한 혐의로 50대 남성 A씨가 경찰에 긴급 체포됐어요. 지난 11일 오전 1시 40분쯤 경찰은 A씨를 현장에서 붙잡아 조사하고 있는데요. 체포 당시 A씨는 술에 만취한 상태였던 것으로 파악됐어요.\n\n이번 사건의 피해자는 지난 1월 A씨의 아들이 저지른 성범죄 사건의 피해자였던 것으로 알려져 충격을 주고 있어요. A씨의 아들은 해당 사건으로 현재 구속 수감 중인데요. 조사 결과, A씨는 피해자 가족과 알고 지내던 사이였으며, 아들 사건과 관련해 합의를 요구하러 갔다가 거절당하자 범행을 저지른 것으로 전해졌어요. 피해자는 사건 이후 쉼터에서 지내고 있었는데, 다른 쉼터로 이동하는 과정에서 A씨에게 동선이 노출된 것으로 보여요.\n\n경찰은 A씨를 상대로 구체적인 범행 동기와 경위를 조사하고 있으며, 조만간 구속영장을 신청할 계획이에요. 또한 정확한 사망 원인을 밝히기 위해 부검도 진행할 예정이라고 해요.",
+   "carriedFrom": null,
+   "conclusion": "성범죄 피해자를 대상으로 벌어진 끔찍한 보복 살인 사건에 대해 경찰이 엄중히 수사하고 있습니다.",
+   "hookLine": "성북구 보복 살인 혐의 50대 남성 긴급체포",
+   "title": "성북구 보복 살인 혐의 50대 남성 긴급체포",
+   "sensitive": true,
+   "order": 1,
+   "trendUsed": "",
+   "createdAt": "2026-11-11T14:16:27+09:00",
+   "hookNote": "핵심: 아들의 성범죄 피해자를 찾아가 합의를 요구하다 거절당하자 살해한 50대 남성이 체포됨 / 독자가 궁금해할 점: 성범죄 피해자가 쉼터에 숨어 지내고 있었음에도 어떻게 가해자 측에게 동선이 노출되어 보복 범죄가 일어났는지 / 미끼: 사건 당일 A씨가 만취 상태로 범행 현장에서 체포됨",
+   "articleId": "20261111-1415_today_1",
+   "isNotify": false,
+   "sources": [
+    {
+     "title": "[속보]서울 성북구서 10대 여성 살해한 50대 남성 긴급체포",
+     "extractResult": "ok",
+     "publishedAt": "2026-11-11T09:49:00+09:00",
+     "linkType": "original",
+     "url": "https://www.khan.co.kr/article/202611110949001",
+     "press": "경향신문"
+    },
+    {
+     "title": "아들 성범죄 피해자 살해한 50대...\"피해자 쉼터 생활은 별개 사안\"",
+     "extractResult": "too_short",
+     "publishedAt": null,
+     "linkType": "original",
+     "url": "https://news.jtbc.co.kr/article/NB12327543",
+     "press": "JTBC"
+    },
+    {
+     "title": "‘아들 성범죄 피해자’ 10대女 살해한 50대男…합의 거절하자 범행",
+     "extractResult": "ok",
+     "publishedAt": null,
+     "linkType": "original",
+     "url": "https://www.joongang.co.kr/article/25477570",
+     "press": "중앙일보"
+    },
+    {
+     "title": "오늘 새벽 서울서 성범죄 피해자 살해한 50대 남성 긴급체포",
+     "extractResult": "ok",
+     "publishedAt": null,
+     "linkType": "original",
+     "url": "https://imnews.imbc.com/news/2026/society/article/6864795_36918.html",
+     "press": "MBC 뉴스"
+    },
+    {
+     "title": "‘아들 성범죄 피해자’ 10대 여성 살해 한 50대 남성 긴급체포",
+     "extractResult": "empty",
+     "publishedAt": null,
+     "linkType": "original",
+     "url": "https://www.chosun.com/national/national_general/2026/11/11/W2HLEIJFN5BUVIDBTZQP7NDT2Q/",
+     "press": "조선일보"
+    }
+   ],
+   "page": "today",
+   "words": [
+    {
+     "word": "성범죄",
+     "explanation": "상대방의 동의 없이 성적 수치심이나 혐오감을 일으키는 신체 접촉이나 행위를 하는 범죄를 말해요."
+    },
+    {
+     "word": "구속영장",
+     "explanation": "피의자가 도망치거나 증거를 없앨 가능성이 있을 때, 법원이 피의자를 구치소에 가둘 수 있도록 허가해 주는 문서예요."
+    },
+    {
+     "word": "부검",
+     "explanation": "사망 원인을 정확히 알기 위해 의사가 시신을 해부하여 검사하는 과정을 의미해요."
+    }
+   ],
+   "badges": [
+    "crime"
+   ],
+   "category": ""
+  },
+  {
+   "hookCandidates": [
+    "50년 전 쏘아 올린 보이저 1호, 아직도 우주 여행 중임",
+    "지구에서 259억km 떨어진 곳에서 온 신호, 다들 들어볼래?",
+    "2035년이면 영영 안녕이라니... 보이저 1호의 마지막 여정"
+   ],
+   "body": "1977년에 발사된 무인 우주 탐사선 '보이저 1호'가 정말 대단한 기록을 세우고 있어요. 오는 18일이면 지구에서 무려 259억km나 떨어진 곳에 도착하는데요. 빛의 속도로 하루를 꼬박 달려야 갈 수 있는 거리라 '1광일'이라고 불러요. 인류가 만든 물체 중 이렇게 멀리까지 간 건 보이저 1호가 처음이랍니다.\n\n보이저 1호는 그동안 목성, 토성, 천왕성, 해왕성을 관측하며 우주의 모습을 지구로 보내줬어요. 1990년에는 아주 멀리서 지구를 찍은 '창백한 푸른 점' 사진으로 우리에게 큰 울림을 주기도 했죠. 2012년에는 태양계를 완전히 벗어나 성간 공간으로 들어섰을 만큼 먼 길을 여행 중이에요.\n\n다만 이제는 나이가 꽤 들어서 여기저기 아픈 곳이 많아요. 탑재된 장비들은 대부분 멈췄고, 지금은 자기장 측정기와 플라스마 파동 감지기만 겨우 작동하고 있답니다. 플루토늄 핵발전으로 에너지를 얻고 있는데, 이마저도 2035년쯤이면 다 떨어져서 교신이 어려워질 것으로 보여요.\n\nNASA는 이번 1광일 도달을 축하하기 위해 17일에 전 세계 사람들이 참여할 수 있는 모스 부호 송출 행사를 열기로 했어요. 50년 가까이 우주를 떠돌며 우리에게 우주 이야기를 들려준 보이저 1호의 마지막 여정을 함께 지켜봐 주면 좋겠어요.",
+   "carriedFrom": null,
+   "conclusion": "보이저 1호는 2035년까지 우주를 여행하며 인류에게 마지막 데이터를 보내줄 예정이에요.",
+   "hookLine": "50년 전 쏘아 올린 보이저 1호, 아직도 우주 여행 중임",
+   "title": "인류가 만든 가장 먼 비행체 보이저 1호, 1광일 거리 도달해요",
+   "sensitive": false,
+   "order": 1,
+   "trendUsed": "",
+   "createdAt": "2026-11-11T14:16:31+09:00",
+   "hookNote": "핵심: 인류가 발사한 보이저 1호가 지구에서 빛의 속도로 하루 거리인 259억km 지점에 도달해요. / 독자가 궁금해할 점: 50년 전 만든 기계가 어떻게 아직도 작동하며 지구와 대화하고 있는지 궁금해할 거예요. / 미끼: 2035년이 되면 보이저 1호는 동력이 다해 영원히 통신이 끊기게 돼요.",
+   "articleId": "20261111-1415_interest_1",
+   "isNotify": false,
+   "sources": [
+    {
+     "title": "보이저 1호 '빛의 속도로 하루 거리' 18일 도달",
+     "extractResult": "ok",
+     "publishedAt": "2026-11-11T11:18:00+09:00",
+     "linkType": "original",
+     "url": "https://www.ytn.co.kr/_ln/0104_202611111118311268",
+     "press": "ytn.co.kr"
+    },
+    {
+     "title": "보이저 1호, 다음 주 ‘빛의 속도로 하루 거리’ 도달",
+     "extractResult": "open_failed",
+     "publishedAt": "2026-11-11T10:54:00+09:00",
+     "linkType": "original",
+     "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8709684&ref=A",
+     "press": "news.kbs.co.kr"
+    },
+    {
+     "title": "태양계 밖 259억㎞…보이저 1호, 18일 '1광일' 도달",
+     "extractResult": "ok",
+     "publishedAt": "2026-11-11T10:53:00+09:00",
+     "linkType": "original",
+     "url": "https://www.jnilbo.com/news/articleView.html?idxno=90000081599",
+     "press": "jnilbo.com"
+    },
+    {
+     "title": "'빛의 속도로 하루거리'…보이저 1호, 내주 1광일 거리 도달",
+     "extractResult": "ok",
+     "publishedAt": "2026-11-11T10:40:00+09:00",
+     "linkType": "original",
+     "url": "https://www.yna.co.kr/view/AKR20261111067800075?input=1195m",
+     "press": "yna.co.kr"
+    }
+   ],
+   "page": "interest",
+   "words": [
+    {
+     "word": "1광일",
+     "explanation": "빛이 1일 동안 가는 거리를 말해요. 보이저 1호가 지구에서 얼마나 멀리 떨어져 있는지 쉽게 설명하기 위해 사용하는 단위예요."
+    },
+    {
+     "word": "성간 공간",
+     "explanation": "태양계의 영향력을 완전히 벗어나 별과 별 사이의 넓은 우주 공간을 의미해요."
+    },
+    {
+     "word": "모스 부호",
+     "explanation": "점과 선을 조합해 신호를 보내는 통신 방식이에요. 이번 행사에서는 보이저 1호의 이름인 'VGR'을 빛 신호로 우주를 향해 쏘아 올린답니다."
+    }
+   ],
+   "badges": [],
+   "category": "science",
+   "deepCategory": "science_space"
+  },
+  {
+   "hookCandidates": [
+    "달로 출근하면 연봉 2억? 지원자 급구",
+    "내 직장 근무지가 달이라면? NASA의 파격 채용",
+    "합격해도 달에 가는 건 1%뿐? NASA 채용의 실체"
+   ],
+   "body": "미국 항공우주국(NASA)이 달 기지 건설과 화성 탐사를 함께할 차세대 우주비행사를 공개적으로 모집하기 시작했어요. 달에서 직접 생활하며 일할 사람을 찾는 건데요. 연봉은 약 2억 2,000만 원으로 아주 파격적이에요.\n\n지원 자격은 미국 시민권자여야 하며, 공학·물리학·수학·컴퓨터과학 등 관련 분야의 석사 학위가 있거나 박사 과정을 2년 이상 밟은 분들이 대상이에요. 이번에는 처음으로 간호학 석사 학위 소지자도 지원할 수 있게 되었답니다. 물론 관련 분야에서 3년 이상의 경력이 필요하고, 까다로운 신체검사와 리더십 테스트도 통과해야 하죠.\n\n최종 합격하면 휴스턴에 있는 존슨우주센터에서 2년 동안 우주 유영이나 비행기 조종 같은 고강도 훈련을 받게 돼요. NASA 관계자는 달에 가는 것이 전체 임무의 1% 정도일 뿐, 실제로는 지구에서 준비하고 연구하는 시간이 훨씬 길다고 귀띔하기도 했어요. 2028년부터는 달 남극에 상주 기지를 세우는 계획이 본격화될 예정이라, 지금이 우주 탐사의 새로운 시대를 열 적기라고 하네요.",
+   "carriedFrom": null,
+   "conclusion": "달 기지 근무는 단순한 직업을 넘어 인류의 새로운 역사를 쓰는 탐험의 시작이에요.",
+   "hookLine": "합격해도 달에 가는 건 1%뿐? NASA 채용의 실체",
+   "title": "달에서 일할 사람 구해요, 초봉 2억 2천만 원",
+   "sensitive": false,
+   "order": 2,
+   "trendUsed": "",
+   "createdAt": "2026-11-11T14:16:35+09:00",
+   "hookNote": "핵심: 미국 NASA가 달 기지에서 근무할 차세대 우주비행사를 공개 채용함 / 독자가 궁금해할 점: 연봉 2억이 넘는 꿈의 직장이지만, 실제로는 달에 있는 시간보다 지구에서 훈련하는 시간이 압도적으로 많다는 점 / 미끼: 합격해도 달에 가는 건 전체 경험의 1%에 불과하다는 사실",
+   "articleId": "20261111-1415_interest_2",
+   "isNotify": true,
+   "sources": [
+    {
+     "title": "미국 항공우주국 NASA, 달에서 임무수행 우주비행사 모집...연봉은 2억20...",
+     "extractResult": "ok",
+     "publishedAt": "2026-11-11T13:42:00+09:00",
+     "linkType": "original",
+     "url": "http://www.econonews.co.kr/news/articleView.html?idxno=447041",
+     "press": "econonews.co.kr"
+    },
+    {
+     "title": "\"달로 출근할 사람?\"…美NASA가 찾는 우주비행사, 연봉은 얼마",
+     "extractResult": "ok",
+     "publishedAt": "2026-11-11T11:01:00+09:00",
+     "linkType": "original",
+     "url": "https://www.imaeil.com/page/view/2026111110214498352",
+     "press": "imaeil.com"
+    },
+    {
+     "title": "'초봉 2억2000만원' 직원 채용합니다... 단 근무지는 지구가 아닙니다",
+     "extractResult": "ok",
+     "publishedAt": "2026-11-11T09:30:00+09:00",
+     "linkType": "original",
+     "url": "https://www.wikitree.co.kr/articles/1173617",
+     "press": "wikitree.co.kr"
+    }
+   ],
+   "page": "interest",
+   "words": [],
+   "badges": [
+    "sensational",
+    "unverified"
+   ],
+   "category": "science",
+   "deepCategory": "science_space"
+  },
+  {
+   "hookCandidates": [
+    "NASA가 화성 가려고 지구를 새총처럼 썼다고요?",
+    "냉장고 2대가 화성으로 날아가는 중입니다",
+    "화성 탐사, 이제 2년씩 기다릴 필요 없겠는데요?"
+   ],
+   "body": "미국 항공우주국(NASA)의 화성 탐사 프로젝트인 '에스카페이드(ESCAPADE)'가 새로운 도전을 시작했어요. 이번 임무에는 '블루'와 '골드'라는 이름의 쌍둥이 탐사선 두 대가 투입되었는데요, 최근 지구 근처에서 엔진을 점화하며 화성으로 향하는 궤도에 무사히 진입했다는 소식이에요.\n\n이번 비행이 특히 주목받는 이유는 '동력 근접비행'이라는 새로운 방식을 썼기 때문이에요. 보통 화성 탐사선은 26개월마다 찾아오는 특정한 시기에 맞춰 발사해야 하는데, 이번에는 지구의 중력을 활용해 속도를 높이는 방식으로 이 제약을 뛰어넘었어요. 덕분에 앞으로는 훨씬 자유로운 일정으로 우주 탐사를 계획할 수 있게 되었답니다.\n\n이번 프로젝트는 우주 기업 '로켓랩'이 발사체 제공을 넘어 탐사선 제작부터 운영 시스템까지 전 과정을 맡았다는 점에서도 의미가 커요. 두 탐사선은 2027년 9월 화성에 도착한 뒤, 화성의 자기장과 태양풍이 어떤 영향을 주고받는지 입체적으로 관측할 예정이에요. 화성의 대기가 왜 사라졌는지 그 비밀을 풀 열쇠가 될 것으로 보여요. 10개월 동안의 긴 비행을 마치고 화성에 도착할 쌍둥이 탐사선의 활약을 기대해 봐도 좋겠네요.",
+   "carriedFrom": null,
+   "conclusion": "새로운 비행 방식으로 화성 탐사의 제약을 깬 에스카페이드가 2027년 화성의 비밀을 밝혀낼지 주목돼요.",
+   "hookLine": "NASA가 화성 가려고 지구를 새총처럼 썼다고요?",
+   "title": "NASA 쌍둥이 탐사선, 화성 향해 본격적인 항해 시작",
+   "sensitive": false,
+   "order": 3,
+   "trendUsed": "",
+   "createdAt": "2026-11-11T14:16:40+09:00",
+   "hookNote": "핵심: NASA의 쌍둥이 탐사선 블루와 골드가 새로운 비행 기술을 이용해 화성을 향한 여정을 시작했습니다. / 독자가 궁금해할 점: 기존의 26개월 주기 제약을 깬 새로운 비행 방식이 우주 탐사 비용과 시간을 얼마나 더 단축해 줄 수 있을까요? / 미끼: 냉장고 2대 크기의 탐사선이 지구를 '새총'처럼 이용해 화성으로 날아가는 중입니다.",
+   "articleId": "20261111-1415_interest_3",
+   "isNotify": false,
+   "sources": [
+    {
+     "title": "로켓랩, 화성 탐사 프로젝트서 기술력 입증…NASA 쌍둥이 탐사선 본격 항...",
+     "extractResult": "ok",
+     "publishedAt": "2026-11-11T11:40:00+09:00",
+     "linkType": "original",
+     "url": "https://www.jemin.com/news/articleView.html?idxno=846921",
+     "press": "jemin.com"
+    },
+    {
+     "title": "화성 탐사선 최초 '동력 근접비행'...10개월 여정 올랐다",
+     "extractResult": "ok",
+     "publishedAt": "2026-11-11T08:50:00+09:00",
+     "linkType": "original",
+     "url": "http://www.choicenews.co.kr/news/articleView.html?idxno=173077",
+     "press": "choicenews.co.kr"
+    }
+   ],
+   "page": "interest",
+   "words": [
+    {
+     "word": "태양풍",
+     "explanation": "태양에서 끊임없이 뿜어져 나오는 입자들의 흐름이에요. 행성의 대기나 자기장에 영향을 주어 우주 환경을 변화시키기도 해요."
+    }
+   ],
+   "category": "science",
+   "deepCategory": "science_space"
+  },
+  {
+   "articleId": "20261111-1415_recommend_1",
+   "page": "recommend",
+   "order": 1,
+   "category": "economy",
+   "hookLine": "통장 하나에 1억까지는 지켜 준대요",
+   "hookCandidates": [
+    "통장 하나에 1억까지는 지켜 준대요"
+   ],
+   "hookNote": "",
+   "title": "예금자 보호 한도, 은행 한 곳당 1억 원",
+   "body": "은행이나 저축은행이 문을 닫더라도 맡긴 돈을 일정 금액까지 돌려받을 수 있는 제도가 있습니다. 이 제도를 예금자 보호라고 하며, 보호 한도는 금융회사 한 곳당 원금과 이자를 합쳐 1억 원입니다.\n예전에는 한도가 5천만 원이어서 큰돈을 여러 은행에 나누어 맡기는 사람이 많았습니다. 한도가 오르면서 한 곳에 맡겨도 되는 금액이 늘었습니다.\n다만 모든 상품이 보호되는 것은 아닙니다. 예금과 적금은 보호되지만 주식형 펀드처럼 값이 오르내리는 투자 상품은 보호 대상이 아닙니다. 가입하기 전에 상품 설명서에서 보호 여부를 확인하는 것이 좋습니다.\n(이 글은 시연 모드에서 화면을 보여 주기 위해 만든 예시입니다.)",
+   "conclusion": "은행 한 곳에 맡긴 예금은 1억 원까지 지켜 주지만, 투자 상품은 빠진다는 점을 기억하면 좋습니다.",
+   "words": [
+    {
+     "word": "예금자 보호",
+     "explanation": "금융회사가 망해도 맡긴 돈을 정해진 금액까지 대신 돌려주는 제도예요."
+    },
+    {
+     "word": "펀드",
+     "explanation": "여러 사람의 돈을 모아 전문가가 대신 투자해 주는 상품이에요."
+    }
+   ],
+   "badges": [],
+   "sensitive": false,
+   "isNotify": false,
+   "trendUsed": "",
+   "carriedFrom": null,
+   "createdAt": "2026-11-11T14:16:40+09:00",
+   "sources": [
+    {
+     "title": "시연용 예시 - 예금자 보호 한도, 은행 한 곳당 1억 원",
+     "press": "시연용 예시",
+     "url": "https://news.naver.com/section/101",
+     "linkType": "naver",
+     "extractResult": "ok",
+     "publishedAt": "2026-11-11T14:16:40+09:00"
+    }
+   ]
+  },
+  {
+   "articleId": "20261111-1415_recommend_2",
+   "page": "recommend",
+   "order": 2,
+   "category": "economy",
+   "hookLine": "13월의 월급, 미리 계산해 볼 수 있대요",
+   "hookCandidates": [
+    "13월의 월급, 미리 계산해 볼 수 있대요"
+   ],
+   "hookNote": "",
+   "title": "연말정산 미리보기로 내년 환급액 가늠하기",
+   "body": "직장인은 해마다 초에 지난 한 해 동안 낸 세금을 다시 계산하는 연말정산을 합니다. 덜 낸 세금은 더 내고, 많이 낸 세금은 돌려받기 때문에 흔히 13월의 월급이라고 부릅니다.\n국세청 홈택스에는 그해 카드 사용액 등을 바탕으로 예상 결과를 미리 보여 주는 서비스가 있습니다. 남은 몇 달 동안 체크카드와 신용카드 중 무엇을 쓸지 정할 때 참고할 수 있습니다.\n결과는 어디까지나 예상이므로 실제 금액과 다를 수 있습니다.\n(이 글은 시연 모드에서 화면을 보여 주기 위해 만든 예시입니다.)",
+   "conclusion": "연말정산 미리보기를 쓰면 남은 기간의 소비 계획을 세우는 데 도움이 됩니다.",
+   "words": [
+    {
+     "word": "연말정산",
+     "explanation": "한 해 동안 월급에서 미리 뗀 세금을 다시 계산해 더 내거나 돌려받는 일이에요."
+    }
+   ],
+   "badges": [],
+   "sensitive": false,
+   "isNotify": false,
+   "trendUsed": "",
+   "carriedFrom": null,
+   "createdAt": "2026-11-11T14:16:40+09:00",
+   "sources": [
+    {
+     "title": "시연용 예시 - 연말정산 미리보기로 내년 환급액 가늠하기",
+     "press": "시연용 예시",
+     "url": "https://news.naver.com/section/101",
+     "linkType": "naver",
+     "extractResult": "ok",
+     "publishedAt": "2026-11-11T14:16:40+09:00"
+    }
+   ]
+  },
+  {
+   "articleId": "20261111-1415_recommend_3",
+   "page": "recommend",
+   "order": 3,
+   "category": "sports",
+   "hookLine": "겨울에도 경기장은 뜨겁대요",
+   "hookCandidates": [
+    "겨울에도 경기장은 뜨겁대요"
+   ],
+   "hookNote": "",
+   "title": "프로배구·프로농구, 겨울 시즌 한창",
+   "body": "야구와 축구가 쉬는 겨울에는 실내에서 하는 프로배구와 프로농구가 한창입니다. 두 종목 모두 가을에 시작해 이듬해 봄까지 정규 리그를 치릅니다.\n실내 경기라 날씨와 상관없이 경기가 열리고, 경기 시간도 두 시간 안팎이라 처음 보는 사람도 부담 없이 즐길 수 있습니다.\n응원하는 팀이 없다면 가까운 지역 연고 팀부터 찾아보는 것도 방법입니다.\n(이 글은 시연 모드에서 화면을 보여 주기 위해 만든 예시입니다.)",
+   "conclusion": "겨울에는 실내 스포츠인 배구와 농구를 즐겨 보는 것도 좋습니다.",
+   "words": [
+    {
+     "word": "정규 리그",
+     "explanation": "모든 팀이 정해진 횟수만큼 맞붙어 순위를 정하는 기본 경기 기간이에요."
+    }
+   ],
+   "badges": [],
+   "sensitive": false,
+   "isNotify": false,
+   "trendUsed": "",
+   "carriedFrom": null,
+   "createdAt": "2026-11-11T14:16:40+09:00",
+   "sources": [
+    {
+     "title": "시연용 예시 - 프로배구·프로농구, 겨울 시즌 한창",
+     "press": "시연용 예시",
+     "url": "https://sports.news.naver.com/",
+     "linkType": "naver",
+     "extractResult": "ok",
+     "publishedAt": "2026-11-11T14:16:40+09:00"
+    }
+   ]
+  }
+ ],
+ "slot": "noon",
+ "schemaVersion": 2,
+ "createdAt": "2026-11-11T14:16:43+09:00",
+ "weather": {
+  "sky": "mix",
+  "line": "아침 영하권, 낮엔 풀림",
+  "title": "오늘 날씨: 아침 영하권 추위, 낮부터 풀려",
+  "body": "오늘 아침은 전국 대부분 지역이 영하권으로 떨어져 꽤 쌀쌀해요. 중부 내륙에는 서리가 내리거나 얼음이 언 곳도 있어요.\n낮에는 햇볕이 들면서 기온이 10도 안팎까지 올라 아침보다 한결 포근해요. 다만 아침과 낮의 기온 차가 10도 넘게 벌어지는 곳이 많아요.\n하늘은 대체로 맑다가 오후에 서쪽 지방부터 구름이 많아져요. 비 소식은 없어요.",
+  "sources": [
+   {
+    "press": "예시일보",
+    "title": "내일 아침 영하권 추위…낮부터 기온 올라",
+    "url": "https://news.naver.com/section/103"
+   },
+   {
+    "press": "샘플뉴스",
+    "title": "일교차 10도 이상, 건강 관리 유의",
+    "url": "https://news.naver.com/section/103"
+   }
+  ]
+ },
+ "fields": {
+  "interest": [
+   "science_space"
+  ],
+  "recommend": [
+   "economy",
+   "sports"
+  ]
+ }
+}

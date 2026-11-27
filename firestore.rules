@@ -1,0 +1,79 @@
+rules_version = '2';
+// 뉴스 봐 - Firestore 보안 규칙 (다중 사용자판, 2026-11-27)
+// 근거: docs/design/09_보안_개인정보.md 3-4 (v2.0), 06_데이터모델_ERD.md 3-1·3-3·3-9·8-1
+//
+// - 앱(웹앱)은 Firebase 익명 로그인으로 들어온다. 처음 온 사람도 자기 번호(uid)가 생긴다.
+// - 스크립트(GitHub Actions)는 서비스 계정이라 이 규칙을 거치지 않는다 (settings 전체 읽기, editions·runs 쓰기 등).
+// - 허락하는 규칙이 없는 경로는 모두 거부된다 (runs 와 그 밖의 경로).
+// - 배포: 저장소 맨 위에서 `firebase deploy --only firestore:rules` (firebase.json 의 "firestore.rules" 경로).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── 로그인(익명 포함)했는지
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // ── 요청한 사람이 이 문서의 주인인지 (문서 이름 = 자기 uid)
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // ── 큰 분야 코드 10개 (06 4-8). 깊은 분야는 "큰 분야 코드 + _ + 영어 소문자" 모양만 검사하고,
+    //    정확한 소속은 스크립트가 다시 검사한다 (06 8-2 R9, SETTINGS_INVALID) - 이중 검사.
+    function bigCategories() {
+      return ['politics','economy','society','world','it',
+              'science','nature','culture','sports','life'];
+    }
+
+    // ── settings/{uid} 값 검사 (06 3-1): 정확히 이 5개 칸만, 정해진 코드만
+    function validSettings(d) {
+      return d.keys().hasOnly(['firstCategory','deepCategory','secondCategory',
+                               'updatedAt','schemaVersion'])
+          && d.keys().hasAll(['firstCategory','deepCategory','secondCategory',
+                              'updatedAt','schemaVersion'])
+          && d.firstCategory is string
+          && d.secondCategory is string
+          && d.deepCategory is string
+          && d.firstCategory in bigCategories()
+          && d.secondCategory in bigCategories()
+          && d.firstCategory != d.secondCategory
+          && d.deepCategory.matches(d.firstCategory + '_[a-z]+')
+          && d.updatedAt == request.time            // 앱이 serverTimestamp() 로 저장
+          && d.schemaVersion == 1;
+    }
+
+    // ── D1 사용자 설정: 사람마다 문서 1개 (문서 이름 = 자기 uid). 자기 문서만 읽기·쓰기, 남의 문서·목록·지우기 금지
+    match /settings/{uid} {
+      allow get: if isSelf(uid);
+      allow create, update: if isSelf(uid) && validSettings(request.resource.data);
+      allow list, delete: if false;
+    }
+
+    // ── 회차 결과: 로그인한(익명 포함) 누구나 읽기 (최신 1개 조회 = list, 문서 번호로 읽기 = get). 쓰기 전부 금지
+    //    내용은 공개 뉴스를 AI 가 새로 쓴 요약 + 출처 링크뿐이고 개인정보가 없다 (09 5-1).
+    match /editions/{editionId} {
+      allow get, list: if signedIn();
+      allow create, update, delete: if false;
+    }
+
+    // ── D8 웹 푸시 구독: "자기 uid 이름의 문서"만 만들기·고치기 + 값 검사.
+    //    읽기·지우기는 앱에 허락하지 않음 (앱은 읽지 않음 - 스크립트 = 서비스 계정만 읽고 끊긴 구독을 지움)
+    function validPushSub(d) {
+      return d.keys().hasOnly(['endpoint','keys','createdAt','updatedAt',
+                               'schemaVersion','lastSentArticleId','lastSentAt'])
+          && d.keys().hasAll(['endpoint','keys','createdAt','updatedAt','schemaVersion'])
+          && d.endpoint is string
+          && d.endpoint.matches('https://.+')
+          && d['keys'] is map
+          && d.schemaVersion == 1;
+    }
+    match /pushSubs/{uid} {
+      allow create, update: if isSelf(uid) && validPushSub(request.resource.data);
+      allow get, list, delete: if false;
+    }
+
+    // ── runs(실행 기록), 옛 settings/me 를 포함한 그 밖의 모든 경로: 규칙 없음 → 앱은 전부 거부
+    //    (settings/me 는 위 settings/{uid} 에 걸리지만, uid 가 "me" 인 사용자는 없으므로 아무도 읽고 쓸 수 없음)
+  }
+}

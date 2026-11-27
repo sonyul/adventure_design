@@ -35,7 +35,7 @@
 
 ```mermaid
 flowchart LR
-  T[예약 실행<br/>06:30 · 11:30 · 18:30] --> A[GitHub Actions<br/>script/main.py]
+  T[cron-job.org 예약<br/>06:30 · 11:30 · 18:30] -->|실행 신호| A[GitHub Actions<br/>script/main.py]
   A -->|뉴스 모으기| N[네이버 뉴스 검색<br/>구글 뉴스 · 구글 트렌드]
   A -->|요약·정리| G[Gemini AI]
   A -->|정리된 뉴스 저장| F[(Firestore)]
@@ -44,7 +44,7 @@ flowchart LR
   P --> W
 ```
 
-1. 하루 3번 예약된 시각에 GitHub Actions가 뉴스 정리 스크립트를 실행합니다.
+1. 하루 3번(06:30·11:30·18:30) 외부 예약 서비스(cron-job.org)가 GitHub Actions에 실행 신호를 보내고, GitHub Actions가 뉴스 정리 스크립트를 실행합니다. (GitHub 자체 예약은 실행이 자주 늦어져 외부 예약으로 바꿨습니다.)
 2. 스크립트가 여러 곳에서 기사를 모으고, 같은 사건끼리 묶어 AI로 한 편의 기사를 씁니다.
 3. 결과를 Firestore(구글의 온라인 데이터베이스)에 저장하고, 알림을 켠 사람에게 한 줄 알림을 보냅니다.
 4. 웹앱은 저장된 뉴스를 불러와 보여 줍니다. 서버를 따로 두지 않아 무료 범위 안에서 돌아갑니다.
@@ -56,7 +56,7 @@ flowchart LR
 | 웹앱 | HTML · CSS · JavaScript (빌드 도구 없음), PWA(홈 화면에 설치되는 웹앱) |
 | 호스팅·데이터 | Firebase Hosting, Cloud Firestore, 익명 로그인 |
 | 뉴스 정리 | Python 3, Gemini API, 네이버 뉴스 검색 API, Google News RSS, Google Trends |
-| 자동 실행 | GitHub Actions + 외부 예약 서비스 |
+| 자동 실행 | GitHub Actions + cron-job.org(외부 예약) |
 | 알림 | Web Push (VAPID) |
 
 ## 폴더 안내

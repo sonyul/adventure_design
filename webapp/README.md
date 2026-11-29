@@ -20,7 +20,7 @@
 | `js/history.js` | 최근 7일 읽은 기사 기록 (이 휴대폰 localStorage에만, 최대 100개) |
 | `js/push.js` | 웹 푸시 알림 받기 — S02 위 알림 배너, [알림 받기] → 허락·구독 → Firestore `pushSubs/{uid}` 저장, 앱을 열 때 구독 확인 |
 | `js/push-config.js` | VAPID 공개 열쇠(비밀 아님) |
-| `js/firebase-config.js` | Firebase 설정 칸 (지금은 비어 있음 → 시연 모드) |
+| `js/firebase-config.js` | Firebase 설정 칸 (news-bwa 프로젝트 공개용 웹 설정. 비우면 시연 모드) |
 | `sample/edition.json` | 시연 데이터 (2026-11-03 점심 실제 실행 결과의 회차 문서) |
 | (2026-11-27) 시연 데이터 모양 | schemaVersion 2 — 기사마다 `category`(관심·추천)·`deepCategory`(관심), 회차에 `fields`. 관심 = 과학 › 우주 3개, 추천 = 경제 2개·스포츠 1개(추천 3개는 화면 시연용으로 만든 예시 글). 시연은 **과학 › 우주 + 경제(또는 스포츠)**를 고르면 세 탭이 다 참. 다른 분야를 고르면 빈 탭 안내(M25)를 볼 수 있음 |
 | `sample/list.json` | 시연 모드가 읽을 회차 파일 목록 |
@@ -51,7 +51,7 @@ python -m http.server 8080 --directory webapp
 2. 나오는 `firebaseConfig` 값(apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId)을 `js/firebase-config.js` 의 빈칸에 옮겨 적습니다.
    - 이 값은 비밀번호가 아니라 원래 공개되는 값입니다. **서비스 계정 열쇠(비밀 키 JSON)는 절대 넣지 마세요.**
 3. **Authentication → 로그인 방법 → 익명**을 사용 설정합니다.
-4. **Authentication → 설정 → 승인된 도메인**에 앱을 여는 주소(예: GitHub Pages 주소)가 있는지 확인합니다. `localhost` 는 기본으로 들어 있습니다.
+4. **Authentication → 설정 → 승인된 도메인**에 앱을 여는 주소(예: `news-bwa.web.app`)가 있는지 확인합니다. `localhost` 는 기본으로 들어 있습니다.
 5. 앱을 열면 **익명 로그인 → Firestore `editions` 컬렉션에서 `createdAt` 늦은 순으로 문서 3개**를 읽고, 가장 최신 회차와 **같은 한국 날짜** 회차만 쌓아 보여 줍니다 (06 5장, 읽기 최대 3번, 2026-11-11).
 6. (2026-11-27 다중 사용자 전환 뒤에는 필요 없음 — 보안 규칙은 [09 보안·개인정보](../docs/design/09_보안_개인정보.md) 기준) ~~**주인 UID 등록** (09 3-3)~~: 아래 4장 방법으로 UID를 확인해, 콘솔 **Firestore → 규칙**의 `OWNER_UID_HERE` 자리에 붙여 넣고 게시합니다.
    - 아이폰은 **사파리와 홈 화면 앱이 서로 다른 저장 공간**을 씁니다. 그래서 UID도 다릅니다. **실제로 쓸 홈 화면 앱에서** UID를 확인하세요.
@@ -65,7 +65,7 @@ python -m http.server 8080 --directory webapp
 
 ## 5. 아이폰 홈 화면에 추가하기
 
-웹앱은 **https 주소**에서만 홈 화면 앱·서비스 워커가 제대로 동작합니다. 무료 방법은 GitHub Pages(저장소 설정 → Pages)나 Firebase Hosting입니다. (배포 방법은 11 운영·배포 문서에서 정합니다.)
+웹앱은 **https 주소**에서만 홈 화면 앱·서비스 워커가 제대로 동작합니다. 이 앱은 **Firebase Hosting**(https://news-bwa.web.app)에 배포합니다. 저장소 맨 위에서 `npx -y firebase-tools@latest deploy --only hosting` 을 실행합니다. 웹 파일을 고쳤으면 먼저 `sw.js` 의 `VERSION` 숫자를 올려야 휴대폰에 새 파일이 갑니다.
 
 1. 아이폰 **사파리**로 앱 주소를 엽니다. (크롬 앱이 아니라 사파리)
 2. 아래 가운데 **공유 버튼**(네모에서 화살표가 위로 나온 모양)을 누릅니다.

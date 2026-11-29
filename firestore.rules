@@ -5,7 +5,7 @@ rules_version = '2';
 // - 앱(웹앱)은 Firebase 익명 로그인으로 들어온다. 처음 온 사람도 자기 번호(uid)가 생긴다.
 // - 스크립트(GitHub Actions)는 서비스 계정이라 이 규칙을 거치지 않는다 (settings 전체 읽기, editions·runs 쓰기 등).
 // - 허락하는 규칙이 없는 경로는 모두 거부된다 (runs 와 그 밖의 경로).
-// - 배포: 저장소 맨 위에서 `firebase deploy --only firestore:rules` (firebase.json 의 "firestore.rules" 경로).
+// - 배포: 저장소 맨 위에서 `npx -y firebase-tools@latest deploy --only firestore:rules` (firebase.json 의 "firestore.rules" 경로).
 service cloud.firestore {
   match /databases/{database}/documents {
 

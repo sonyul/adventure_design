@@ -88,6 +88,9 @@ def _is_busy(e: Exception) -> bool:
     return any(k in msg for k in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED"))
 
 
+is_busy = _is_busy   # 바깥(main.py 늦은 재시도)에서 쓰는 이름. AiError 글에도 원래 오류 글이 남아 있어 그대로 판정된다
+
+
 def _call_gemini(client, system: str, user_text: str) -> str:
     from google.genai import types
     resp = client.models.generate_content(

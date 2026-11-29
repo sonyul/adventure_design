@@ -41,10 +41,10 @@ import config
 import fields as fields_mod
 import push
 import settings_store
-from ai_client import KEY_HELP, AiClient, AiError
+from ai_client import KEY_HELP, AiClient, AiError, is_busy
 from ai_tasks import Tasks, add_badge, fill_min_picks, hook_style_issue
-from collect import (KST, Group, RawArticle, _filter_window, collect_naver, fetch_google_top, naver_keys,
-                     naver_search)
+from collect import (KST, FetchError, Group, RawArticle, _filter_window, collect_naver, fetch_google_top,
+                     naver_keys, naver_search)
 from extract import extract_text
 from google_link import decode
 from trends import fetch_google_trends, load_user_trends, merge_trends
@@ -571,6 +571,27 @@ def push_step(run: Run, edition: dict | None, disabled: bool) -> None:
             print(f"  [경고] 알림 결과를 실행 기록에 쓰지 못함: {e}")
 
 
+def pick_late_retry(deferred: list[tuple[Group, str]], counters: dict[str, int]
+                    ) -> tuple[list[tuple[Group, str]], list[tuple[Group, str]]]:
+    """혼잡으로 따로 둔 묶음 중 늦은 재시도할 것 / 그냥 건너뛸 것을 나눈다 (2026-11-29).
+    기사 0개로 끝난 페이지만, 페이지당 최대 MAX_GROUPS_PER_PAGE 묶음. 순서는 페이지(오늘의 화제 -> 관심 -> 추천),
+    그 안에서는 분야마다 첫 묶음부터 돌아가며 (여러 사람 분야가 고루 다시 시도되게), 같은 분야 안은 원래 순서."""
+    retry: list[tuple[Group, str]] = []
+    for page in counters:
+        if counters[page]:
+            continue
+        mine = [d for d in deferred if d[0].page == page]
+        seen: dict[tuple, int] = {}
+        ranked = []
+        for i, d in enumerate(mine):
+            key = (d[0].category, d[0].deep)
+            ranked.append((seen.get(key, 0), i, d))
+            seen[key] = seen.get(key, 0) + 1
+        retry += [d for _, _, d in sorted(ranked, key=lambda x: (x[0], x[1]))][: config.MAX_GROUPS_PER_PAGE]
+    left = [d for d in deferred if not any(d is r for r in retry)]
+    return retry, left
+
+
 # ---------------- 전체 흐름 ----------------
 def main(argv: list[str] | None = None) -> int:
     try:
@@ -607,7 +628,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             google = fetch_google_trends()
         except Exception as e:
-            run.warn("TRENDS_SKIPPED", f"구글 트렌드 오류 {type(e).__name__}")
+            run.warn("TRENDS_SKIPPED", f"구글 트렌드 오류 {e if isinstance(e, FetchError) else type(e).__name__}")
         trends = merge_trends(load_user_trends(), google)
         print(f"   키워드 {len(trends)}개 (직접 적은 것 {sum(t['from'] == 'user' for t in trends)}개)")
 
@@ -622,7 +643,8 @@ def main(argv: list[str] | None = None) -> int:
             today = fetch_google_top()
             print(f"   후보 묶음 {len(today)}개, 기사 {sum(len(g.articles) for g in today)}개")
         except Exception as e:
-            run.warn("PAGE_SKIPPED", f"today: RSS 오류 {type(e).__name__}")
+            # FetchError 글 = "HTTPError 503 (3번 시도)" 처럼 상태 번호·시도 횟수까지
+            run.warn("PAGE_SKIPPED", f"today: RSS 오류 {e if isinstance(e, FetchError) else type(e).__name__}")
     all_groups += today
 
     # ② 오늘의 화제 고르기 (T1) - 정치 기사는 한 회차 최대 1개, 오늘 앞 회차에 있었으면 0개 (FR-01-4)
@@ -712,6 +734,27 @@ def main(argv: list[str] | None = None) -> int:
     with run.step("5 종합 기사 + 단어 해설 + 이해 메모 + 어그로 한 줄(AI T3)"):
         queue = list(chosen)
         counters = {"today": 0, "interest": 0, "recommend": 0}
+        deferred: list[tuple[Group, str]] = []   # AI 혼잡(503·429)으로 실패해 따로 둔 (묶음, 오류 글)
+
+        def write_one(g: Group) -> str | None:
+            """묶음 1개 -> 종합 기사 1개 (번호·정치 뱃지·group_of 까지). 성공 None, 실패하면 오류 글."""
+            order = counters[g.page] + 1
+            try:
+                res, warns = tasks.write_article(ai_inputs(g), trends)
+            except AiError as e:
+                return str(e)
+            for w in warns:
+                code, _, detail = w.partition(" ")
+                run.warn(code, f"{g.page} #{order}: {detail}")
+            counters[g.page] = order
+            art = build_article(run, g, order, res)
+            if any(g is p for p in politics_groups):     # T1 판정과 뱃지가 어긋나지 않게 (FR-02-9)
+                art["badges"] = add_badge(art["badges"], "politics")
+            articles.append(art)
+            group_of[art["articleId"]] = g
+            print(f"  [{g.page} #{order}] {res['hookLine']}  (본문 {len(res['body'])}자, 단어 {len(res['words'])}개)")
+            return None
+
         while queue:
             g = queue.pop(0)
             no_text = all(not a.text for a in g.articles) and all(not a.summary for a in g.articles)
@@ -726,22 +769,35 @@ def main(argv: list[str] | None = None) -> int:
                         queue.insert(0, nxt)
                     continue
                 run.warn("TITLE_ONLY", f"{g.page}: {g.topic[:30]}")
-            order = counters[g.page] + 1
-            try:
-                res, warns = tasks.write_article(ai_inputs(g), trends)
-            except AiError as e:
-                run.warn("AI_GROUP_SKIPPED", f"{g.page} #{order}: {e}")
+            err = write_one(g)
+            if err is None:
                 continue
-            for w in warns:
-                code, _, detail = w.partition(" ")
-                run.warn(code, f"{g.page} #{order}: {detail}")
-            counters[g.page] = order
-            art = build_article(run, g, order, res)
-            if any(g is p for p in politics_groups):     # T1 판정과 뱃지가 어긋나지 않게 (FR-02-9)
-                art["badges"] = add_badge(art["badges"], "politics")
-            articles.append(art)
-            group_of[art["articleId"]] = g
-            print(f"  [{g.page} #{order}] {res['hookLine']}  (본문 {len(res['body'])}자, 단어 {len(res['words'])}개)")
+            if is_busy(err):   # 서버 혼잡·한도 초과 -> 버리지 않고 따로 둔다 (아래 늦은 재시도 후보)
+                deferred.append((g, err))
+                print(f"  [{g.page}] AI 혼잡으로 실패 - 따로 둠: {g.topic[:30]}")
+            else:
+                run.warn("AI_GROUP_SKIPPED", f"{g.page} #{counters[g.page] + 1}: {err}")
+        # 늦은 재시도 (2026-11-29): 혼잡이 몇 분 이어져 기사 0개로 끝난 페이지만, 쉬었다가 한 번 더 (같은 길로)
+        retry, left = pick_late_retry(deferred, counters)
+        for g, err in left:   # 이미 기사가 있는 페이지 / 상한 밖 -> 다시 시도하지 않음 (AI 호출 묶기)
+            run.warn("AI_GROUP_SKIPPED", f"{g.page}: {err}")
+        if retry:
+            pages = sorted({g.page for g, _ in retry}, key=list(counters).index)
+            run.warn("AI_LATE_RETRY", f"{len(retry)}묶음 ({', '.join(pages)}) - "
+                                      f"{config.AI_LATE_RETRY_WAIT_SEC}초 쉬고 다시 시도")
+            time.sleep(config.AI_LATE_RETRY_WAIT_SEC)
+            fails = 0
+            for g, err in retry:
+                if fails >= config.AI_LATE_RETRY_GIVE_UP:   # 혼잡이 안 끝남 -> 남은 묶음은 포기 (실행 시간 묶기)
+                    run.warn("AI_GROUP_SKIPPED", f"{g.page}: {err} (늦은 재시도 중단)")
+                    continue
+                err2 = write_one(g)
+                if err2 is None:
+                    fails = 0
+                    run.warn("AI_LATE_RETRY", f"{g.page} #{counters[g.page]}: 성공")
+                else:
+                    fails += 1
+                    run.warn("AI_GROUP_SKIPPED", f"{g.page}: {err2} (늦은 재시도도 실패)")
         for p, c in counters.items():
             if c:
                 run.page_results[p] = {"result": "new", "count": c}

@@ -7,19 +7,17 @@ from __future__ import annotations
 
 import xml.etree.ElementTree as ET
 
-import requests
-
 import config
+from collect import get_with_retry
 
 HT = "{https://trends.google.com/trending/rss}"
 
 
 def fetch_google_trends() -> list[dict]:
     """구글 트렌드 한국 급상승 검색어 RSS (키 필요 없음). 키워드마다 관련 뉴스 제목 몇 개를 붙인다."""
-    r = requests.get(config.TRENDS_RSS_URL, timeout=config.HTTP_TIMEOUT_SEC,
-                     headers={"User-Agent": "Mozilla/5.0"})
-    r.raise_for_status()
-    root = ET.fromstring(r.content)
+    # 오류면 TRENDS_RETRY_WAITS_SEC 만큼 쉬고 1번 더 (끝내 실패하면 FetchError -> TRENDS_SKIPPED)
+    root = get_with_retry(config.TRENDS_RSS_URL, ET.fromstring, {"User-Agent": "Mozilla/5.0"},
+                          config.TRENDS_RETRY_WAITS_SEC)
     out: list[dict] = []
     for item in root.iter("item"):
         kw = " ".join((item.findtext("title") or "").split())

@@ -364,7 +364,7 @@ class TestTrends(unittest.TestCase):
         import trends
         from unittest import mock
         resp = mock.Mock(content=self.RSS, raise_for_status=lambda: None)
-        with mock.patch.object(trends.requests, "get", return_value=resp):
+        with mock.patch("collect.requests.get", return_value=resp):   # 받기는 collect.get_with_retry 가 맡음
             out = trends.fetch_google_trends()
         self.assertEqual(out, [{"keyword": "가을 단풍", "about": ["단풍 절정", "등산객 몰려"], "from": "google"}])
 

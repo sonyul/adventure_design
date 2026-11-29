@@ -8,6 +8,7 @@ from __future__ import annotations
 import html
 import os
 import re
+import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -93,14 +94,46 @@ def _strip_press_suffix(title: str, press: str | None) -> str:
     return title.strip()
 
 
-def fetch_google_top(limit: int = config.CANDIDATE_GROUPS) -> list[Group]:
-    """구글 뉴스 '주요 뉴스' RSS 위에서 limit개 묶음. 실패하면 예외 (호출한 쪽이 PAGE_SKIPPED 처리)."""
-    resp = requests.get(config.GOOGLE_RSS_URL, timeout=config.HTTP_TIMEOUT_SEC,
-                        headers={"User-Agent": "Mozilla/5.0 (news-bwa trial)"})
-    resp.raise_for_status()
-    feed = feedparser.parse(resp.content)
+class FetchError(RuntimeError):
+    """여러 번 시도해도 받지 못함. 글에 마지막 오류(HTTP 상태 번호 포함)와 시도 횟수가 들어 있다.
+    예: "HTTPError 503 (3번 시도)" -> 경고 PAGE_SKIPPED 에 그대로 남는다."""
+
+
+def get_with_retry(url: str, parse, headers: dict, waits: tuple = ()):
+    """url 을 받아 parse(내용)를 돌려준다. 네트워크 오류·HTTP 오류 상태·빈 내용(parse 가 예외)이면
+    waits 의 초만큼 쉬고 다시 시도한다 -> 최대 1 + len(waits)번. 모두 실패하면 FetchError."""
+    tries = 1 + len(waits)
+    last = ""
+    for i in range(tries):
+        if i:
+            time.sleep(waits[i - 1])
+        try:
+            resp = requests.get(url, timeout=config.HTTP_TIMEOUT_SEC, headers=headers)
+            resp.raise_for_status()
+            return parse(resp.content)
+        except requests.HTTPError as e:
+            code = e.response.status_code if e.response is not None else "?"
+            last = f"HTTPError {code}"
+        except requests.RequestException as e:   # 연결 실패·시간 초과 등
+            last = type(e).__name__
+        except Exception as e:                   # 빈 RSS·XML 깨짐 등 (parse 가 낸 오류)
+            last = f"{type(e).__name__} {str(e)[:60]}".rstrip()
+        print(f"   받기 실패 ({i + 1}/{tries}번째): {last}")
+    raise FetchError(f"{last} ({tries}번 시도)")
+
+
+def _parse_google_rss(content: bytes):
+    feed = feedparser.parse(content)
     if not feed.entries:
         raise RuntimeError("구글 뉴스 RSS가 비어 있음")
+    return feed
+
+
+def fetch_google_top(limit: int = config.CANDIDATE_GROUPS) -> list[Group]:
+    """구글 뉴스 '주요 뉴스' RSS 위에서 limit개 묶음. 오류면 RSS_RETRY_WAITS_SEC 만큼 쉬며 다시 받고,
+    끝내 실패하면 FetchError (호출한 쪽이 PAGE_SKIPPED 처리)."""
+    feed = get_with_retry(config.GOOGLE_RSS_URL, _parse_google_rss,
+                          {"User-Agent": "Mozilla/5.0 (news-bwa trial)"}, config.RSS_RETRY_WAITS_SEC)
     groups: list[Group] = []
     for entry in feed.entries[:limit]:
         src = entry.get("source") or {}

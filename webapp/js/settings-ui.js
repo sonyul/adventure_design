@@ -15,9 +15,10 @@
 import { mode, loadSettings, saveSettings, getUid } from "./data.js";
 import { BIG, bigName, deepName, deepOf, validSettings } from "./categories.js";
 import { pushSwitchState, setPushOn } from "./push.js";
+import { clearHistory } from "./history.js";
 
 const K_MINE = `newsbwa.settings.mine.v2.${mode}`; // 이 기기 보관본 { uid, value } (옛 chosen.v1 표시는 쓰지 않음)
-const APP_VERSION = "1.1.0 (웹앱 시험판)";
+const APP_VERSION = "1.4.0 (웹앱 시험판)";
 const MSG = {
   M2: "저장하지 못했어요. 인터넷 연결 후 다시 시도해 주세요",
   M9: "다음 뉴스부터 바뀐 분야로 모아 올게요",
@@ -149,6 +150,28 @@ function prefill(v) {
 }
 
 // route() 가 S01 을 보여 줄 때 (주소가 #/pick… 로 바뀔 때마다 처음부터)
+// 소개 화면 (2026-12-07): 처음 고르는 사람(첫 실행 모드)에게만, 이 기기에서 한 번. 주소에 ?intro=1 이면 다시 보기
+const K_INTRO = "newsbwa.introSeen.v1";
+function maybeIntro(redo) {
+  const force = new URLSearchParams(location.search).get("intro") === "1";
+  const el = $("intro");
+  if (!el || redo || (!force && lsGet(K_INTRO))) return false; // 옛 화면 파일이 남아 있으면(소개 칸 없음) 건너뜀
+  el.hidden = false;
+  el.classList.remove("leave", "play");
+  void el.offsetWidth; // 움직임을 처음부터 다시 (다시 시작으로 또 볼 때)
+  el.classList.add("play");
+  $("introStart").focus({ preventScroll: true });
+  return true;
+}
+function closeIntro() {
+  lsSet(K_INTRO, "1");
+  const el = $("intro");
+  const done = () => { el.hidden = true; el.classList.remove("leave"); ($("pickQ")).focus({ preventScroll: true }); };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { done(); return; }
+  el.classList.add("leave");
+  setTimeout(done, 280);
+}
+
 export function showPick(redo) {
   Object.assign(pk, { redo: !!redo, step: 1, first: null, deep: null, second: null, saving: false, fail: false, touched: false });
   if (redo && known && known.status === "ok") prefill(known.value);
@@ -160,6 +183,7 @@ export function showPick(redo) {
       if (r.status === "ok" && !pk.touched && pk.redo && !$("s01").hidden) { prefill(r.value); renderPick(); }
     });
   }
+  if (maybeIntro(redo)) return;
   const f = $("pickLeft").querySelector("button") || $("pickQ");
   f.focus({ preventScroll: true });
 }
@@ -261,7 +285,26 @@ async function toggleNoti() {
 }
 
 // route() 가 S04 를 보여 줄 때
+// 처음부터 다시 시작 (2026-12-07): 이 기기에 남은 분야 보관본·읽은 기록·소개 본 표시·알림 안내 닫음 표시를 지우고
+// 첫 실행 모드 S01(소개 화면부터)로. 서버의 settings/{uid} 는 규칙상 지울 수 없어 그대로 두고, 다시 고르면 덮어씀.
+// 알림 구독(켜기/끄기)은 휴대폰 권한과 묶여 있어 건드리지 않음.
+function resetAll() {
+  [K_MINE, K_INTRO, "newsbwa.push.bannerClosed.v1", "newsbwa.settings.v1.sample"].forEach(lsDel);
+  clearHistory();
+  known = null;
+  app.changed();
+  showResetConfirm(false);
+  location.replace("#/pick");
+}
+function showResetConfirm(on) {
+  if (!$("resetConfirm")) return; // 옛 화면 파일이 남아 있는 경우
+  $("resetConfirm").hidden = !on;
+  $("resetAsk").hidden = on;
+  if (on) $("resetNo").focus({ preventScroll: true });
+}
+
 export function showSettings() {
+  showResetConfirm(false);
   renderFields(); // 보관본으로 아는 분야가 있으면 먼저 보여 주고, 아래에서 다시 읽어 바꿈
   $("appVer").textContent = APP_VERSION;
   renderNoti();
@@ -274,6 +317,12 @@ export function showSettings() {
 // opts: { snack, route, goList, afterSaved(redo), changed() }
 export function initSettingsUI(opts) {
   app = opts;
+  // 2026-12-07: 새로 넣은 칸은 없을 수도 있게 연결 (휴대폰에 옛 index.html 이 남아 새 코드와 섞여도 앱이 멈추지 않게)
+  const on = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", fn); };
+  on("introStart", closeIntro);
+  on("resetAsk", () => showResetConfirm(true));
+  on("resetNo", () => { showResetConfirm(false); $("resetAsk").focus({ preventScroll: true }); });
+  on("resetYes", resetAll);
   // 이 기기 보관본이 있으면 첫 화면부터 그 분야로 거름 (checkFirstRun 이 같은 사람인지 확인)
   const mine = loadMine();
   if (mine) known = { status: "ok", value: mine.value, uid: mine.uid };

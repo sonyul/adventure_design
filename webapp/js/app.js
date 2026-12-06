@@ -32,7 +32,7 @@ const MSG = {
   M4: "뉴스를 불러오지 못했어요",
   M7: "기사를 불러오지 못했어요",
   M10: "분야 정보를 불러오지 못했어요",
-  M25: (h) => `고른 분야 뉴스는 ${h}시 소식부터 도착해요`,
+  M25: (h) => `새로 고른 분야의 뉴스는 ${h}시 소식부터 도착해요`,
   M13: "최근 7일 동안 읽은 기사가 없어요",
   M14: "읽은 기사는 이 휴대폰에만 7일 동안 보관돼요"
 };
@@ -156,8 +156,17 @@ function weatherOf(ed) {
 }
 
 // ================= S02 뉴스 목록 =================
+// 불러오는 동안 빈 카드 모양이 반짝이는 자리 표시 (2026-12-07, 빙글이 대신)
+const SKELETON = '<div class="skel" role="status" aria-label="불러오는 중">' + '<div class="sk-card"><i class="w90"></i><i class="w70"></i><i class="w50 thin"></i></div>'.repeat(4) + "</div>";
+// 빈 화면 그림 (2026-12-07 디자인 다듬기): 기호 대신 동그라미 안의 선 아이콘. ◷ = 시계(기다림), ⚠ = 느낌표(문제)
+const SVG_ATTR = 'viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"';
+const EMPTY_ICO = {
+  "◷": { cls: "", svg: `<svg ${SVG_ATTR}><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>` },
+  "⚠": { cls: " warn", svg: `<svg ${SVG_ATTR}><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>` },
+};
 function emptyBox(ico, msg, btn, compact) {
-  return `<div class="empty${compact ? " compact" : ""}"><div class="ico" aria-hidden="true">${ico}</div><p>${esc(msg)}</p>${btn || ""}</div>`;
+  const e = EMPTY_ICO[ico] || { cls: "", svg: ico };
+  return `<div class="empty${compact ? " compact" : ""}"><div class="ico${e.cls}" aria-hidden="true">${e.svg}</div><p>${esc(msg)}</p>${btn || ""}</div>`;
 }
 
 function renderTabs() {
@@ -179,7 +188,7 @@ function renderList() {
 
   let c = "";
   if (st.status === "loading") {
-    c = '<div class="loading" role="status"><div class="spinner" aria-hidden="true"></div>불러오는 중</div>';
+    c = SKELETON;
   } else if (st.status === "error") {
     c = emptyBox("⚠", MSG.M4, '<button type="button" class="btn btn-primary" id="retry">다시 시도</button>');
   } else {
@@ -189,7 +198,7 @@ function renderList() {
     const compact = st.tab === "recommend" && others.length > 0;
     if (!total && st.tab !== "today" && settingsPending()) {
       // 내 분야를 확인하는 중 (처음 여는 순간 잠깐)
-      c = '<div class="loading" role="status"><div class="spinner" aria-hidden="true"></div>불러오는 중</div>';
+      c = SKELETON;
     } else if (!total && st.tab !== "today" && settingsMissing()) {
       // 관심·추천 탭인데 분야를 아직 안 골랐으면 M5 + "분야 고르기" → S01 (04 3장 흐름, FR-01-7)
       c = emptyBox("◷", `다음 뉴스는 ${nextArrivalHour()}시에 도착해요`, '<button type="button" class="btn btn-primary" id="pickBtn">분야 고르기</button>', compact);
@@ -231,7 +240,9 @@ function renderList() {
       c += "</ul></section>";
     }
   }
-  $("listContent").innerHTML = c;
+  const lc = $("listContent");
+  lc.innerHTML = c;
+  if (animNext && c !== SKELETON) { lc.classList.remove("rise"); void lc.offsetWidth; lc.classList.add("rise"); animNext = false; }
   const r = $("retry");
   if (r) r.addEventListener("click", () => load());
   const pb = $("pickBtn");
@@ -253,8 +264,10 @@ function renderWeatherBand() {
   band.setAttribute("aria-label", `${WEATHER_PAGE}: ${w.line}. 눌러서 자세히 보기`);
 }
 
+let animNext = true; // 다음 목록 그리기에서 카드가 차례로 떠오르게 (첫 화면·탭 바꿈)
 function setTab(t, fromUser) {
   if (PAGES.indexOf(t) < 0) t = "today";
+  if (t !== st.tab) animNext = true;
   st.tab = t;
   renderList();
   $("listMain").scrollTop = 0;
@@ -431,9 +444,19 @@ function parseHash() {
 const SCREEN = { list: "s02", article: "s03", weather: "s03", history: "s05", settings: "s04", pick: "s01" };
 let afterPick = null; // S01 저장 직후 S02 로 돌아갈 때 { m9 }
 let lastPickKey = "";
+// 화면 넘김 움직임 (2026-12-07): 안쪽 화면은 오른쪽에서 살짝 밀려 들어오고, 돌아갈 때는 왼쪽에서 들어옴
+const DEPTH = { list: 0, settings: 1, article: 1, weather: 1, history: 2, pick: 2 };
+let shownView = null;
 function showOnly(view) {
   const on = SCREEN[view];
   ["s01", "s02", "s03", "s04", "s05"].forEach((s) => { $(s).hidden = s !== on; });
+  if (shownView && shownView !== view) {
+    const el = $(on);
+    el.classList.remove("enter-fwd", "enter-back");
+    void el.offsetWidth; // 같은 움직임을 다시 시작하려고 한 번 그리게 함
+    el.classList.add(DEPTH[view] >= DEPTH[shownView] ? "enter-fwd" : "enter-back");
+  }
+  shownView = view;
 }
 
 function route() {

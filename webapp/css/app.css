@@ -225,4 +225,148 @@ a.set-item:hover .main{color:var(--accent)}
 .mode-tag{font-size:10.5px;color:#8A93A3;background:rgba(255,255,255,.85);border-radius:4px;padding:1px 5px}
 .uid{font-size:11px;color:var(--text2);background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:4px;padding:2px 6px;max-width:calc(100vw - 16px);overflow-wrap:anywhere;pointer-events:auto;user-select:all;-webkit-user-select:all}
 
+/* ---------- 2026-12-07 디자인 다듬기 (사용자 선택: 알림 띠 작게 · 빈 화면 그림. 목록 카드는 써 보고 되돌림) ---------- */
+/* ② 위쪽 안내 띠: 꽉 찬 줄 대신 작은 둥근 상자 */
+#pushBand:not(:empty),#bands:not(:empty){padding:10px 14px 0}
+.band{border-radius:12px;border:1px solid;padding:8px 6px 8px 14px;font-size:15.5px;line-height:1.4;gap:8px}
+.band.info{border-color:var(--line);border-bottom:1px solid var(--line)}
+.band.warn{border-color:var(--warn-line)}
+.band .sub{font-size:13.5px;margin-top:1px}
+.band .btn{min-height:40px;font-size:15px}
+.band-x{width:40px;height:40px;margin:-4px 0;font-size:20px}
+/* ③ 빈 화면: 동그라미 안의 아이콘 */
+.empty .ico{width:84px;height:84px;margin:0 auto;border-radius:50%;background:var(--accent-weak);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.empty .ico.warn{background:var(--warn-bg);color:var(--warn-text)}
+.empty p{margin-top:18px}
+
+/* ④ 가벼운 움직임 (2026-12-07, 사용자 요청: 너무 복잡하지 않게) */
+/* 화면 넘김: 안쪽 화면은 오른쪽에서, 돌아갈 때는 왼쪽에서 살짝 */
+.screen.enter-fwd{animation:enterFwd .28s cubic-bezier(.2,.8,.2,1) both}
+.screen.enter-back{animation:enterBack .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes enterFwd{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes enterBack{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+/* 목록 카드: 첫 화면·탭을 바꿀 때 위에서부터 차례로 떠오름 */
+.rise .list>li,.rise .other,.rise .empty,.rise .round-sep{animation:rise .38s cubic-bezier(.2,.8,.2,1) both}
+.rise .list>li:nth-child(2){animation-delay:.04s}
+.rise .list>li:nth-child(3){animation-delay:.08s}
+.rise .list>li:nth-child(4){animation-delay:.12s}
+.rise .list>li:nth-child(5){animation-delay:.16s}
+.rise .list>li:nth-child(n+6){animation-delay:.2s}
+.rise .other,.rise .round-sep{animation-delay:.18s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* 탭 밑줄: 고를 때 가운데서 펼쳐짐 */
+.tab[aria-selected="true"]::after{animation:grow .25s ease-out both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* 누를 때 바로 느껴지는 반응 */
+.card:active,.other-item:active,a.set-item:active{background:#F2F4F7}
+.card,.other-item,.set-item{transition:background .15s}
+.btn{transition:background .15s,transform .1s}
+.btn:active{transform:scale(.97)}
+.choice{transition:border-color .15s,background .15s,transform .1s}
+.choice:active{transform:scale(.97)}
+.choice[aria-pressed="true"]::after{animation:pop .25s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:translateY(-50%) scale(0)}to{transform:translateY(-50%) scale(1)}}
+#s01 .bars i{transition:background .3s}
+/* 불러오는 중: 빈 카드 모양이 반짝임 */
+.skel{padding:6px 0}
+.sk-card{padding:22px;border-top:1px solid var(--line)}
+.sk-card:first-child{border-top:0}
+.sk-card i{display:block;height:20px;border-radius:6px;margin-top:10px;background:linear-gradient(90deg,#EEF0F3 25%,#F7F8FA 50%,#EEF0F3 75%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+.sk-card i:first-child{margin-top:0}
+.sk-card i.thin{height:14px;margin-top:14px}
+.sk-card .w90{width:90%}.sk-card .w70{width:70%}.sk-card .w50{width:50%}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+/* 날씨 띠 아이콘: 아주 천천히 둥실 */
+.wx-band .wx-ico{animation:float 3.5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+/* 해설 창 안의 글은 창이 올라온 뒤 살짝 늦게 나타남 */
+.sheet.show h2,.sheet.show p{animation:rise .3s .06s cubic-bezier(.2,.8,.2,1) both}
+/* 움직임 줄이기를 켠 사람에게는 모두 끔 */
+@media (prefers-reduced-motion:reduce){
+  .screen.enter-fwd,.screen.enter-back,.rise .list>li,.rise .other,.rise .empty,.rise .round-sep,.tab[aria-selected="true"]::after,
+  .choice[aria-pressed="true"]::after,.sk-card i,.wx-band .wx-ico,.sheet.show h2,.sheet.show p{animation:none!important}
+}
+
+/* ⑤ 소개 화면 (2026-12-07, 시안 mockup/01a_소개.html 이식): 처음 들어온 사람에게 한 번.
+   기본 스타일 = 마지막(저녁) 장면. 움직임은 .play + 움직임 줄이기 아님 일 때만 */
+.intro{position:absolute;inset:0;z-index:60;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;color:#fff;
+  padding:calc(var(--sat) + 20px) 24px calc(var(--sab) + 18px);background:#120D2C;
+  --ix-day:2.8s; --ix-moon-stop:78%}
+.intro.leave{animation:introOut .28s ease-in both}
+.app:has(#s01[hidden]) .intro{display:none}
+@keyframes introOut{to{opacity:0;transform:scale(1.03)}}
+.ix-layer{position:absolute;inset:0;z-index:0;pointer-events:none}
+.ix-sky-dawn{background:linear-gradient(180deg,#FF8A6B 0%,#FFAE86 30%,#FFD2A6 55%,#FFE6C2 100%)}
+.ix-sky-noon{background:linear-gradient(180deg,#0B6FE0 0%,#2F9CF7 14%,#7CCBFF 28%,#BDE9FF 38%,rgba(189,233,255,0) 48%) 0 0/100% 200% no-repeat;opacity:0}
+.ix-sky-dusk{background:radial-gradient(120% 22% at 78% 52%,rgba(255,170,110,.55),rgba(255,170,110,0) 70%),
+  linear-gradient(180deg,#120D36 0%,#2A1B62 20%,#6C2F82 35%,#C24C70 46%,#F28A5C 54%,#FFB37A 60%)}
+.ix-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#FFF6DA}
+.ix-stars i.s{width:2px;height:2px;opacity:.8}
+.ix-sun{position:absolute;left:0;top:0;z-index:1;width:50px;height:50px;border-radius:50%;
+  offset-path:path('M -40 250 Q 187 0 415 250');offset-rotate:0deg;offset-distance:100%;background-color:#FF8A3D;opacity:0}
+.ix-moon{position:absolute;left:0;top:0;z-index:1;width:40px;height:40px;border-radius:50%;
+  offset-path:path('M -40 200 Q 187 -60 415 200');offset-rotate:0deg;offset-distance:var(--ix-moon-stop);
+  box-shadow:inset -11px -5px 0 0 #F7F0D2;transform:rotate(-20deg)}
+.ix-hill{position:absolute;left:0;bottom:0;width:100%;display:block}
+.ix-hill-back{height:420px;z-index:2;fill:#2A1F55}
+.ix-hill-front{height:368px;z-index:3;fill:#120D2C}
+.ix-lights{position:absolute;left:0;right:0;bottom:0;height:420px;z-index:2}
+.ix-lights i{position:absolute;width:3px;height:3px;border-radius:1px;background:#FFD08A}
+.ix-content{position:relative;z-index:5;display:flex;flex-direction:column;flex:1;min-height:0}
+.ix-notis{display:flex;flex-direction:column;gap:12px;list-style:none;margin:clamp(48px,14vh,120px) 0 0;padding:0}
+.ix-noti{padding:13px 16px 14px;border-radius:22px;background-color:rgba(26,14,54,.72);border:1px solid rgba(232,200,255,.28);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.ix-head{display:flex;align-items:center;gap:7px;font-size:13px;line-height:18px;color:rgba(255,255,255,.88)}
+.ix-head img{width:18px;height:18px;border-radius:5px;flex:none}
+.ix-head b{font-weight:700;color:#fff}
+.ix-head time{margin-left:auto;font-weight:500}
+.ix-nt{display:block;margin-top:6px;font-size:20px;line-height:27px;font-weight:800;letter-spacing:-.01em}
+.ix-n3 .ix-nt{display:inline-block;transform-origin:left center;background:linear-gradient(90deg,#FFD9A8,#FFB3C7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ix-spacer{flex:1;min-height:16px}
+.ix-wordmark{margin:0;font-size:40px;line-height:46px;font-weight:900;letter-spacing:-.04em;color:#fff}
+.ix-wordmark::after{content:"";display:inline-block;width:9px;height:9px;margin-left:5px;border-radius:50%;background:linear-gradient(135deg,#FFC48A,#F58BC4)}
+.ix-desc{margin:8px 0 0;font-size:17px;line-height:25px;font-weight:500;letter-spacing:-.02em;color:rgba(255,255,255,.82)}
+.ix-cta{margin-top:24px;width:100%;height:56px;border:0;border-radius:999px;background:linear-gradient(90deg,#FFC48A 0%,#FF9E9E 55%,#F58BC4 100%);color:#1A1033;
+  font:inherit;font-size:19px;font-weight:800;letter-spacing:-.01em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s}
+.ix-arrow{display:inline-grid;place-items:center;width:22px;height:22px}
+.ix-arrow svg{width:20px;height:20px}
+.ix-cta:active{transform:scale(.98)}
+.ix-cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){
+  .intro.play .ix-bottom{animation:introFade .25s cubic-bezier(.2,.8,.2,1) both}
+  .intro.play .ix-noti{animation:ixTint var(--ix-day) linear both}
+  .intro.play .ix-n1{animation:ixArrive .5s cubic-bezier(.2,.8,.2,1) .35s both,ixTint var(--ix-day) linear both}
+  .intro.play .ix-n2{animation:ixArrive .5s cubic-bezier(.2,.8,.2,1) 1.35s both,ixTint var(--ix-day) linear both}
+  .intro.play .ix-n3{animation:ixArrive .5s cubic-bezier(.2,.8,.2,1) 2.45s both,ixTint var(--ix-day) linear both}
+  .intro.play .ix-n3 .ix-nt{animation:ixPunch .45s cubic-bezier(.3,1.6,.5,1) 2.85s both}
+  .intro.play .ix-sky-noon{animation:ixNoon var(--ix-day) linear both}
+  .intro.play .ix-sky-dusk{animation:ixDusk var(--ix-day) linear both}
+  .intro.play .ix-sun{animation:ixSun 2.6s cubic-bezier(.42,0,.58,1) both}
+  .intro.play .ix-moon{animation:ixMoon 1s cubic-bezier(.25,.6,.3,1) 2.1s both}
+  .intro.play .ix-stars,.intro.play .ix-lights{animation:introFadeOnly .6s ease-out 2.5s both}
+  .intro.play .ix-hill-back{animation:ixHillBack var(--ix-day) linear both}
+  .intro.play .ix-hill-front{animation:ixHillFront var(--ix-day) linear both}
+  .intro.play .ix-arrow{animation:ixNudge 1.4s ease-in-out 3.2s infinite}
+}
+@keyframes introFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes introFadeOnly{from{opacity:0}to{opacity:1}}
+@keyframes ixArrive{from{opacity:0;transform:translateY(-16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes ixPunch{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes ixNudge{0%,60%,100%{transform:none}30%{transform:translateX(5px)}}
+@keyframes ixNoon{0%,30%{opacity:1;background-position:0 100%}55%,100%{opacity:1;background-position:0 0}}
+@keyframes ixDusk{0%,71%{opacity:0}100%{opacity:1}}
+@keyframes ixSun{0%{offset-distance:0%;opacity:1;background-color:#FFB020}45%{background-color:#FFD24F}85%{opacity:1;background-color:#FF8A3D}100%{offset-distance:100%;opacity:0;background-color:#FF6A3D}}
+@keyframes ixMoon{from{offset-distance:0%;opacity:0}25%{opacity:1}to{offset-distance:var(--ix-moon-stop);opacity:1}}
+@keyframes ixTint{0%,30%{background-color:rgba(92,26,62,.72);border-color:rgba(255,214,186,.34)}55%,71%{background-color:rgba(6,32,82,.72);border-color:rgba(190,230,255,.34)}100%{background-color:rgba(26,14,54,.72);border-color:rgba(232,200,255,.28)}}
+@keyframes ixHillBack{0%,30%{fill:#3B6A5E}55%,71%{fill:#25607F}100%{fill:#2A1F55}}
+@keyframes ixHillFront{0%,30%{fill:#123A36}55%,71%{fill:#0C3550}100%{fill:#120D2C}}
+@media (prefers-reduced-motion:reduce){.intro.leave{animation:none!important}}
+
+/* 처음부터 다시 시작 (2026-12-07) */
+.reset-box{padding:28px 24px 40px;text-align:center}
+.reset-btn{border:0;background:none;font:inherit;font-size:16.5px;font-weight:600;color:var(--err-text);padding:12px 16px;min-height:48px;border-radius:10px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.reset-btn:hover{background:#FDECEA}
+.reset-confirm{animation:rise .25s cubic-bezier(.2,.8,.2,1) both}
+.reset-confirm .confirm-q{line-height:1.55;margin-top:0}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:2s!important}}

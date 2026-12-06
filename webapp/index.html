@@ -10,7 +10,7 @@
   디자인: mockup/02_뉴스목록.html, mockup/03_종합기사.html 을 그대로 옮김 (목업 설명 패널·휴대폰 틀 제외)
   빌드 도구 없음. 외부 의존은 Firebase JS SDK(공식 gstatic CDN, 버전 고정)뿐이며 Firebase 모드일 때만 불러옴.
 -->
-<meta name="description" content="하루 3번, 여러 기사를 한 편으로 정리해 주는 뉴스 앱">
+<meta name="description" content="하루 세 번, 당신에게 먼저 연락하는 뉴스. 여러 기사를 한 편으로 묶어 쉬운 말로 정리해 드려요.">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no">
@@ -51,6 +51,43 @@
     </main>
     <div class="pick-foot">
       <button type="button" class="btn btn-primary" id="pickNext" disabled>다음</button>
+    </div>
+  </section>
+
+  <!-- ===== 소개 (2026-12-07): 처음 들어온 사람에게 S01 위에 한 번만 =====
+       시안 mockup/01a_소개.html (하루 시간 흐름형). 새벽 → 한낮 → 노을로 하늘이 바뀌며 알림 3개가 차례로 도착,
+       세 알림을 이어 읽으면 "하루 세 번 / 당신에게 먼저 연락하는 / 정리된 뉴스 뭉탱이". 저녁 장면에서 멈춤 -->
+  <section class="intro" id="intro" aria-labelledby="introTitle" hidden>
+    <div class="ix-layer ix-sky-dawn" aria-hidden="true"></div>
+    <div class="ix-layer ix-sky-noon" aria-hidden="true"></div>
+    <div class="ix-layer ix-sky-dusk" aria-hidden="true"></div>
+    <div class="ix-layer ix-stars" aria-hidden="true">
+      <i style="left:38px;top:118px"></i><i style="left:98px;top:76px"></i><i class="s" style="left:158px;top:146px"></i>
+      <i class="s" style="left:214px;top:88px"></i><i style="left:334px;top:186px"></i><i class="s" style="left:22px;top:196px"></i>
+      <i class="s" style="left:246px;top:170px"></i><i class="s" style="left:120px;top:190px"></i>
+    </div>
+    <div class="ix-sun" aria-hidden="true"></div>
+    <div class="ix-moon" aria-hidden="true"></div>
+    <svg class="ix-hill ix-hill-back" viewBox="0 0 375 420" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0,46 C60,30 118,8 196,10 C262,12 318,2 375,16 L375,420 L0,420 Z"/></svg>
+    <div class="ix-lights" aria-hidden="true">
+      <i style="left:18px;top:58px"></i><i style="left:30px;top:54px"></i><i style="left:236px;top:22px"></i>
+      <i style="left:250px;top:26px"></i><i style="left:262px;top:21px"></i><i style="left:350px;top:30px"></i>
+    </div>
+    <svg class="ix-hill ix-hill-front" viewBox="0 0 375 368" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0,26 C80,4 150,0 222,14 C292,28 334,38 375,22 L375,368 L0,368 Z"/></svg>
+
+    <div class="ix-content">
+      <!-- 알림 문구: 이 목록만 고치면 됨 -->
+      <ol class="ix-notis" aria-label="하루 세 번, 당신에게 먼저 연락하는 정리된 뉴스 뭉탱이">
+        <li class="ix-noti ix-n1"><div class="ix-head"><img src="icons/icon-192.png" alt=""><b>뉴스 봐</b><time>오전 7:00</time></div><strong class="ix-nt">하루 세 번</strong></li>
+        <li class="ix-noti ix-n2"><div class="ix-head"><img src="icons/icon-192.png" alt=""><b>뉴스 봐</b><time>오후 12:00</time></div><strong class="ix-nt">당신에게 먼저 연락하는</strong></li>
+        <li class="ix-noti ix-n3"><div class="ix-head"><img src="icons/icon-192.png" alt=""><b>뉴스 봐</b><time>오후 7:00</time></div><strong class="ix-nt">정리된 뉴스 뭉탱이</strong></li>
+      </ol>
+      <div class="ix-spacer"></div>
+      <div class="ix-bottom">
+        <h1 class="ix-wordmark" id="introTitle">뉴스 봐</h1>
+        <p class="ix-desc">여러 기사를 한 편으로,<br>쉬운 말로 정리해 드려요</p>
+        <button type="button" class="ix-cta" id="introStart">시작하기<span class="ix-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      </div>
     </div>
   </section>
 
@@ -116,6 +153,14 @@
         <li><div class="set-item static">
           <span class="main">앱 버전<small id="appVer"></small></span></div></li>
       </ul>
+      <!-- 2026-12-07: 처음부터 다시 시작 (이 기기의 분야·읽은 기록·소개 본 표시를 지우고 소개 화면부터) -->
+      <div class="reset-box" id="resetBox">
+        <button type="button" class="reset-btn" id="resetAsk">처음부터 다시 시작</button>
+        <div class="reset-confirm" id="resetConfirm" hidden>
+          <p class="confirm-q">고른 분야와 읽은 기사 기록을 지우고<br>소개 화면부터 다시 시작할까요?</p>
+          <div class="confirm-row"><button type="button" class="btn btn-ghost" id="resetNo">취소</button><button type="button" class="btn btn-danger" id="resetYes">다시 시작</button></div>
+        </div>
+      </div>
     </main>
   </section>
 

@@ -51,9 +51,12 @@ class TestBadges(unittest.TestCase):
         self.assertFalse(out["sensitive"])
         out, _ = validate_article(dict(base), [])
         self.assertEqual(out["badges"], [])                                # 없으면 빈 목록
-        # crime 뱃지면 sensitive=true 로 맞추고 조심할 기사 규칙(제목을 한 줄로)을 따른다
+        # crime 뱃지면 sensitive=true 로 맞추고 조심할 기사 규칙을 따른다:
+        # 차분한 한 줄이 규칙에 맞으면 그대로, 어기면 제목 (2026-12-07)
         out, w = validate_article(dict(base, badges=["crime"], sensitive=False), [])
         self.assertTrue(out["sensitive"])
+        self.assertEqual(out["hookLine"], base["hookLine"])
+        out, w = validate_article(dict(base, hookLine="내일 지하철 멈춤 주의!", badges=["crime"]), [])
         self.assertEqual(out["hookLine"], base["title"])
         self.assertTrue(any(x.startswith("HOOK_SENSITIVE") for x in w))
 

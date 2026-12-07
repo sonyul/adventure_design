@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import config  # noqa: E402
 from ai_client import AiClient, AiError, AiKeyMissing, parse_json_object  # noqa: E402
-from ai_tasks import (Tasks, cut_hook, hook_style_issue, load_hook_examples, load_prompt,  # noqa: E402
+from ai_tasks import (Tasks, calm_hook_issue, clean_title, cut_hook, hook_style_issue, is_question, load_hook_examples, load_prompt,  # noqa: E402
                       longest_copied_run, validate_article, validate_groups, validate_notify,
                       validate_other_lines, validate_pick, PROMPT_FILES)
 
@@ -168,14 +168,77 @@ class TestValidateArticle(unittest.TestCase):
         self.assertEqual(out[0]["hookLine"], "야구 끝내기")
 
     def test_sensitive_uses_title(self):
-        # 조심할 기사면 AI 한 줄을 버리고 제목을 쓴다 (2026-11-03 사용자 결정)
+        # 조심할 기사: 차분한 한 줄이 규칙에 맞으면 그대로, 어기면 제목 (2026-12-07 사용자 결정)
         out, w = validate_article(self.good(hookLine="주택가에 제트기가 미사일처럼 떨어졌대요", sensitive=True), [])
         self.assertEqual(out["hookLine"], "지하철 노조 내일 파업 예고")
         self.assertTrue(any(x.startswith("HOOK_SENSITIVE") for x in w))
+        out, w = validate_article(self.good(hookLine="주택가 전투기 추락으로 9명 숨져", sensitive=True), [])
+        self.assertEqual(out["hookLine"], "주택가 전투기 추락으로 9명 숨져")
+        self.assertFalse(any(x.startswith("HOOK_SENSITIVE") for x in w))
+        for bad in ("주택가 추락 사고…", "정보 1만 명 털림 엄...", "추락 사고 ㄷㄷ", "가" * 41, "", "추락 사고, 왜 났을까?"):
+            with self.subTest(bad=bad):
+                out, _ = validate_article(self.good(hookLine=bad, hookCandidates=[], sensitive=True), [])
+                self.assertEqual(out["hookLine"], "지하철 노조 내일 파업 예고")
         # 다른 분야 한 줄: 조심할 기사도 고르되 AI가 쓴 차분한 한 줄만 쓰고, 원문 제목으로 대신하지 않는다 (2026-11-19)
         cands = {"society": [{"title": "[속보] 20대 여성 피해자 흉기 난동 피의자 검거"}]}
         out = validate_other_lines({"lines": [{"category": "society", "no": 1, "hookLine": "", "sensitive": True}]}, cands)
         self.assertEqual(out, [])   # 차분한 한 줄이 비면 그 줄을 버림 (원문 제목 대체 없음)
+
+    def test_repick_overused_and_title_like(self):
+        # 자주 쓴 패턴·제목 같은 줄·제목체 끝맺음이면 문제 없는 다른 후보로 (2026-12-07)
+        cands = ["지하철 노조 내일 파업 예고", "내일 출근길 걸어가야 할지도", "파업하는 진짜 이유"]
+        for bad in ("지하철 노조 내일 파업 예고", "지하철 노조가 파업하는 이유", "지하철 노조 파업 확정",
+                    "내 월급은 왜 이럴까", "수출 역대급인데 굶는 중", "노조, 내일 멈춘대", "미친 출근길 예약"):
+            with self.subTest(bad=bad):
+                out, w = validate_article(self.good(hookLine=bad, hookCandidates=cands), [])
+                self.assertEqual(out["hookLine"], "내일 출근길 걸어가야 할지도")
+                self.assertTrue(any(x.startswith("HOOK_REPICK") for x in w))
+        # 후보가 모두 문제면 그대로 둔다
+        out, w = validate_article(self.good(hookLine="파업하는 이유", hookCandidates=["파업하는 사연"]), [])
+        self.assertEqual(out["hookLine"], "파업하는 이유")
+        # 괜찮은 한 줄은 그대로, '국내 대출'은 '내 대출'이 아님
+        out, w = validate_article(self.good(hookLine="국내 대출 막히는 중", hookCandidates=cands), [])
+        self.assertEqual(out["hookLine"], "국내 대출 막히는 중")
+
+    def test_question_limit(self):
+        cands = ["내일 지하철 멈춘다고?", "내일 출근길 걸어가야 할지도"]
+        out, _ = validate_article(self.good(hookLine="내일 지하철 멈춘다고?", hookCandidates=cands), [])
+        self.assertEqual(out["hookLine"], "내일 지하철 멈춘다고?")
+        out, _ = validate_article(self.good(hookLine="내일 지하철 멈춘다고?", hookCandidates=cands), [],
+                                  allow_question=False)
+        self.assertEqual(out["hookLine"], "내일 출근길 걸어가야 할지도")
+        self.assertTrue(is_question("이거 실화일까"))
+        self.assertFalse(is_question("내일 패딩 꺼내야 함ㅋㅋ"))
+
+    def test_tasks_question_tally(self):
+        # 한 회차에서 묻는 한 줄은 열 번에 한 번 꼴: 첫 질문은 허용, 바로 다음은 다른 후보로
+        good = self.good(hookLine="내일 지하철 멈춘다고?", hookCandidates=["내일 지하철 멈춘다고?", "내일 출근길 걸어가야 할지도"])
+        class Fake:
+            def generate_json(self, *a, **k):
+                return dict(good)
+        t = Tasks(Fake())
+        a, _ = t.write_article([{"press": "p", "title": "t", "text": ""}])
+        b, _ = t.write_article([{"press": "p", "title": "t", "text": ""}])
+        self.assertEqual(a["hookLine"], "내일 지하철 멈춘다고?")
+        self.assertEqual(b["hookLine"], "내일 출근길 걸어가야 할지도")
+
+    def test_calm_line_rules(self):
+        # 2026-12-07 실행에서 나온 차분하지 않은 줄들
+        self.assertIsNotNone(calm_hook_issue("NASA 로버 바퀴가 중고 장터에 헐값으로 등장함"))
+        self.assertIsNotNone(calm_hook_issue("공무원 정보 1만 명 털림"))
+        self.assertIsNotNone(calm_hook_issue("NASA 로버 바퀴를 2,000달러에 올린 사람의 최후"))
+        self.assertIsNotNone(calm_hook_issue("킬러 위성이 나타났습니다", ["crime", "unverified"]))
+        self.assertIsNone(calm_hook_issue("중국 위성 우주 무기 시험 의혹", ["crime", "unverified"]))
+        self.assertIsNone(calm_hook_issue("NASA 로버 바퀴 훔쳐 판 20대 체포"))
+        self.assertIsNone(calm_hook_issue("세종 흉기살해 피의자 계획범행 정황 확인"))
+        self.assertIsNone(calm_hook_issue("경찰, 화재 원인 수사 중"))
+
+    def test_clean_title_fallback(self):
+        self.assertEqual(clean_title("[단독]“역경 속에도 치이카와는 꿋꿋”"), "역경 속에도 치이카와는 꿋꿋")
+        self.assertEqual(clean_title("【속보】 '정년 65세' 법안 통과"), "정년 65세 법안 통과")
+        cands = {"culture": [{"title": "[단독]“역경 속에도 치이카와는 꿋꿋”"}]}
+        out = validate_other_lines({"lines": [{"category": "culture", "no": 1, "hookLine": ""}]}, cands)
+        self.assertEqual(out[0]["hookLine"], "역경 속에도 치이카와는 꿋꿋")
 
     def test_sensitive_flag(self):
         # 조심할 기사 표시: true 일 때만 True, 빠지거나 문자열이면 False
